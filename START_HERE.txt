@@ -1,0 +1,66 @@
+BANKAI FACIAL BRIDGE  2.4.0-alpha
+Google GNM capture to editable MetaHuman face keys in Maya
+
+Start with How_Bankai_Works.png. Extract the entire ZIP into a writable folder.
+Keep Open_Bankai.py and the BankaiMH24 folder together.
+
+WHAT YOU NEED ON WINDOWS
+* Maya 2025 with Epic MetaHuman for Maya and embeddedRL4 loaded.
+* Your own assembled, neutral MetaHuman face in Maya. Keep its matching DNA
+  available. Use a clean scene copy with the native face board at LOD 0,
+  Y up, centimetres, root namespace active and Undo enabled.
+* A GNM v4 head capture exported from Colab. The video itself goes to Colab.
+* Two static GNM files and a separate Python environment, described below.
+  No local GNM inference is needed. No Epic or Google assets are bundled.
+
+FIRST RUN
+1. If you have a working Bankai Python environment, use its python.exe.
+   Otherwise install 64-bit Python 3.11 to 3.13 and run Setup_Windows.cmd.
+   This creates head-env inside the extracted folder and downloads NumPy
+   and SciPy from your configured pip index. It does not alter Maya Python.
+2. Open your clean face scene. Set the scene frame rate and go to the
+   desired start frame. Select one face control under GRP_faceGUI.
+3. Drag Open_Bankai.py from Explorer into Maya's viewport. If another
+   Bankai version was loaded in this session, restart Maya first.
+4. Check the four fields. Use Browse for any missing path.
+   GNM cache    Your performance .npz, for example King_GNM_V4.npz
+   Python       head-env\Scripts\python.exe
+   Head model   %USERPROFILE%\.cache\gnm\models\v4_0\gnm_head.npz
+   Tongue mask  In the official GNM repository, select
+                gnm\prediction\data\fitter\vertex_groups\tongue_tip.npz
+5. Click Apply animation to selected MetaHuman. Check the target namespace
+   and frame, then confirm Apply. Maya can pause while sampling the rig.
+6. Extend the playback range as needed. Check eyelids, brows and mouth
+   closure. Edit the control curves in Graph Editor. Save as a NEW scene.
+   Immediately after baking, one Undo removes the face keys.
+
+CAPTURE FORMAT
+Export numeric arrays in a single .npz with no pickle. Use the same head
+model and triangle ordering for all fields. A generic video or Alembic
+file will not work. The standard demo may need a custom export cell.
+  vertices   [frames, vertices, 3] in metres, native GNM coordinates
+  neutral    [vertices, 3] or [neutral frames, vertices, 3] for this actor
+  triangles  [faces, 3] with the exact GNM v4 head connectivity
+  fps        positive scalar source frame rate
+The solver maps sample times to the Maya scene rate. Longer clips need
+more RAM. Arbitrary lengths and frame rates have not been qualified.
+
+SCOPE AND CHECKS
+Tested the packaged apply function with Walter, Maya 2025 standalone,
+24 fps, 360 frames and 141 animated channels. The installer and interactive
+drag-and-drop were not tested on a clean PC. Other rigs are unverified.
+The tool samples how the selected rig moves, matches capture motion to
+board controls, and bakes linear keys. It includes automatic brow ridge
+sampling. The King comparison also used a separate measured brow refinement
+and 3D head/neck fit. This panel is face only. It will not reproduce that
+video exactly. No rig import, video capture, key reduction or Unreal export.
+If a control is connected or locked, use an untouched rig copy. If the
+topology check fails, use matching v4 files. Do not rename another model.
+For persistent paths, optional environment variables are BANKAI_PYTHON,
+BANKAI_HEAD_MODEL and BANKAI_VERTEX_GROUPS (the mask's parent folder).
+
+OFFICIAL SOURCES
+https://github.com/google/GNM
+https://colab.research.google.com/github/google/GNM/blob/main/gnm/prediction/demos/gnm_prediction_demo.ipynb
+https://www.metahuman.com/
+https://www.python.org/downloads/windows/
